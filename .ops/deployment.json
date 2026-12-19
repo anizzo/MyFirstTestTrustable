@@ -5,9 +5,9 @@
   ],
   "packageActions": {
     "v1": [
-      "projects",
+      "clients",
       "tasks",
-      "clients"
+      "projects"
     ],
     "setup": [
       "database"

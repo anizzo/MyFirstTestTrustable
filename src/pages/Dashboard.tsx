@@ -1,12 +1,29 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { CalendarClock, FolderKanban, LayoutDashboard, Pause, Plus, Users, type LucideIcon } from "lucide-react";
-import { listClients, listProjects } from "@/lib/api";
+import {
+  CalendarClock,
+  CheckSquare,
+  FolderKanban,
+  LayoutDashboard,
+  Pause,
+  Plus,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
+import { listClients, listProjects, listTasks } from "@/lib/api";
 import type { Client, Project } from "@/lib/types";
 import { EmptyState } from "@/components/EmptyState";
 import { ErrorState } from "@/components/ErrorState";
 import { Skeleton } from "@/components/Skeleton";
-import { ProjectStatusBadge } from "@/components/Badge";
+
+interface Deadline {
+  key: string;
+  date: string;
+  title: string;
+  projectId: number;
+  projectName: string;
+  kind: "project" | "task";
+}
 
 function StatCard({
   icon: Icon,
@@ -33,14 +50,46 @@ function StatCard({
 export function Dashboard() {
   const [clients, setClients] = useState<Client[] | null>(null);
   const [projects, setProjects] = useState<Project[] | null>(null);
+  const [deadlines, setDeadlines] = useState<Deadline[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const load = () => {
     setError(null);
     Promise.all([listClients(), listProjects()])
-      .then(([c, p]) => {
+      .then(async ([c, p]) => {
         setClients(c);
         setProjects(p);
+
+        const openProjects = p.filter((proj) => proj.status !== "completed");
+        const taskLists = await Promise.all(openProjects.map((proj) => listTasks(proj.id)));
+
+        const projectDeadlines: Deadline[] = openProjects
+          .filter((proj) => proj.due_date)
+          .map((proj) => ({
+            key: `project-${proj.id}`,
+            date: proj.due_date!,
+            title: proj.name,
+            projectId: proj.id,
+            projectName: proj.client_name,
+            kind: "project",
+          }));
+
+        const taskDeadlines: Deadline[] = openProjects.flatMap((proj, i) =>
+          taskLists[i]
+            .filter((task) => task.due_date && task.status !== "done")
+            .map((task) => ({
+              key: `task-${task.id}`,
+              date: task.due_date!,
+              title: task.title,
+              projectId: proj.id,
+              projectName: proj.name,
+              kind: "task" as const,
+            })),
+        );
+
+        setDeadlines(
+          [...projectDeadlines, ...taskDeadlines].sort((a, b) => a.date.localeCompare(b.date)),
+        );
       })
       .catch((err) => setError(err.message));
   };
@@ -51,7 +100,7 @@ export function Dashboard() {
     return <ErrorState message={error} onRetry={load} />;
   }
 
-  if (!clients || !projects) {
+  if (!clients || !projects || !deadlines) {
     return (
       <div>
         <div className="mb-6 grid gap-3 sm:grid-cols-3">
@@ -84,10 +133,7 @@ export function Dashboard() {
 
   const activeProjects = projects.filter((p) => p.status === "active");
   const onHoldProjects = projects.filter((p) => p.status === "on_hold");
-  const upcoming = projects
-    .filter((p) => p.due_date && p.status !== "completed")
-    .sort((a, b) => (a.due_date! < b.due_date! ? -1 : 1))
-    .slice(0, 6);
+  const upcoming = deadlines.slice(0, 6);
 
   return (
     <div>
@@ -114,23 +160,29 @@ export function Dashboard() {
           </p>
         ) : (
           <ul className="divide-y divide-slate-100 dark:divide-slate-800">
-            {upcoming.map((project) => (
-              <li key={project.id} className="flex items-center justify-between gap-3 py-2.5">
-                <div className="min-w-0">
-                  <Link
-                    to={`/projects/${project.id}`}
-                    className="truncate text-sm font-medium text-slate-800 hover:text-brand-600 dark:text-slate-100 dark:hover:text-brand-400"
-                  >
-                    {project.name}
-                  </Link>
-                  <p className="truncate text-xs text-slate-500 dark:text-slate-400">{project.client_name}</p>
+            {upcoming.map((deadline) => (
+              <li key={deadline.key} className="flex items-center justify-between gap-3 py-2.5">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  {deadline.kind === "task" ? (
+                    <CheckSquare size={15} className="shrink-0 text-slate-400 dark:text-slate-500" />
+                  ) : (
+                    <FolderKanban size={15} className="shrink-0 text-slate-400 dark:text-slate-500" />
+                  )}
+                  <div className="min-w-0">
+                    <Link
+                      to={`/projects/${deadline.projectId}`}
+                      className="truncate text-sm font-medium text-slate-800 hover:text-brand-600 dark:text-slate-100 dark:hover:text-brand-400"
+                    >
+                      {deadline.title}
+                    </Link>
+                    <p className="truncate text-xs text-slate-500 dark:text-slate-400">
+                      {deadline.kind === "task" ? `Task · ${deadline.projectName}` : deadline.projectName}
+                    </p>
+                  </div>
                 </div>
-                <div className="flex shrink-0 items-center gap-3">
-                  <ProjectStatusBadge status={project.status} />
-                  <span className="text-xs text-slate-500 dark:text-slate-400">
-                    {new Date(project.due_date!).toLocaleDateString("it-IT")}
-                  </span>
-                </div>
+                <span className="shrink-0 text-xs text-slate-500 dark:text-slate-400">
+                  {new Date(deadline.date).toLocaleDateString("it-IT")}
+                </span>
               </li>
             ))}
           </ul>
