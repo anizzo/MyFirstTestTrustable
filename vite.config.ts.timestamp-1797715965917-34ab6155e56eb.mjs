@@ -1,0 +1,25 @@
+// vite.config.ts
+import { defineConfig } from "file:///mnt/c/WIP/trustant/workbench/myfirsttesttrustable/node_modules/vite/dist/node/index.js";
+import react from "file:///mnt/c/WIP/trustant/workbench/myfirsttesttrustable/node_modules/@vitejs/plugin-react/dist/index.js";
+import tailwindcss from "file:///mnt/c/WIP/trustant/workbench/myfirsttesttrustable/node_modules/@tailwindcss/vite/dist/index.mjs";
+import { env } from "node:process";
+import path from "node:path";
+var __vite_injected_original_dirname = "/mnt/c/WIP/trustant/workbench/myfirsttesttrustable";
+var apiTarget = env["OPS_HOST"] || env["OPSDEV_HOST"] || "";
+var proxies = apiTarget ? { "/api/my": { target: apiTarget, changeOrigin: true } } : {};
+var vite_config_default = defineConfig({
+  plugins: [react(), tailwindcss()],
+  build: { outDir: "web" },
+  resolve: { alias: { "@": path.resolve(__vite_injected_original_dirname, "./src") } },
+  server: {
+    host: "0.0.0.0",
+    port: 5173,
+    strictPort: true,
+    allowedHosts: true,
+    proxy: proxies
+  }
+});
+export {
+  vite_config_default as default
+};
+//# sourceMappingURL=data:application/json;base64,ewogICJ2ZXJzaW9uIjogMywKICAic291cmNlcyI6IFsidml0ZS5jb25maWcudHMiXSwKICAic291cmNlc0NvbnRlbnQiOiBbImNvbnN0IF9fdml0ZV9pbmplY3RlZF9vcmlnaW5hbF9kaXJuYW1lID0gXCIvbW50L2MvV0lQL3RydXN0YW50L3dvcmtiZW5jaC9teWZpcnN0dGVzdHRydXN0YWJsZVwiO2NvbnN0IF9fdml0ZV9pbmplY3RlZF9vcmlnaW5hbF9maWxlbmFtZSA9IFwiL21udC9jL1dJUC90cnVzdGFudC93b3JrYmVuY2gvbXlmaXJzdHRlc3R0cnVzdGFibGUvdml0ZS5jb25maWcudHNcIjtjb25zdCBfX3ZpdGVfaW5qZWN0ZWRfb3JpZ2luYWxfaW1wb3J0X21ldGFfdXJsID0gXCJmaWxlOi8vL21udC9jL1dJUC90cnVzdGFudC93b3JrYmVuY2gvbXlmaXJzdHRlc3R0cnVzdGFibGUvdml0ZS5jb25maWcudHNcIjtpbXBvcnQgeyBkZWZpbmVDb25maWcsIHR5cGUgUHJveHlPcHRpb25zIH0gZnJvbSBcInZpdGVcIjtcbmltcG9ydCByZWFjdCBmcm9tIFwiQHZpdGVqcy9wbHVnaW4tcmVhY3RcIjtcbmltcG9ydCB0YWlsd2luZGNzcyBmcm9tIFwiQHRhaWx3aW5kY3NzL3ZpdGVcIjtcbmltcG9ydCB7IGVudiB9IGZyb20gXCJub2RlOnByb2Nlc3NcIjtcbmltcG9ydCBwYXRoIGZyb20gXCJub2RlOnBhdGhcIjtcblxuLy8gVGhlIG1hbmFnZWQgd2F0Y2hlciBpbmplY3RzIHRoZSBPcGVuU2VydmVybGVzcyBBUEkgaG9zdC5cbmNvbnN0IGFwaVRhcmdldCA9IGVudltcIk9QU19IT1NUXCJdIHx8IGVudltcIk9QU0RFVl9IT1NUXCJdIHx8IFwiXCI7XG5jb25zdCBwcm94aWVzOiBSZWNvcmQ8c3RyaW5nLCBQcm94eU9wdGlvbnM+ID0gYXBpVGFyZ2V0XG4gID8geyBcIi9hcGkvbXlcIjogeyB0YXJnZXQ6IGFwaVRhcmdldCwgY2hhbmdlT3JpZ2luOiB0cnVlIH0gfVxuICA6IHt9O1xuXG5leHBvcnQgZGVmYXVsdCBkZWZpbmVDb25maWcoe1xuICBwbHVnaW5zOiBbcmVhY3QoKSwgdGFpbHdpbmRjc3MoKV0sXG4gIGJ1aWxkOiB7IG91dERpcjogXCJ3ZWJcIiB9LFxuICByZXNvbHZlOiB7IGFsaWFzOiB7IFwiQFwiOiBwYXRoLnJlc29sdmUoaW1wb3J0Lm1ldGEuZGlybmFtZSwgXCIuL3NyY1wiKSB9IH0sXG4gIHNlcnZlcjoge1xuICAgIGhvc3Q6IFwiMC4wLjAuMFwiLFxuICAgIHBvcnQ6IDUxNzMsXG4gICAgc3RyaWN0UG9ydDogdHJ1ZSxcbiAgICBhbGxvd2VkSG9zdHM6IHRydWUsXG4gICAgcHJveHk6IHByb3hpZXMsXG4gIH0sXG59KTtcbiJdLAogICJtYXBwaW5ncyI6ICI7QUFBd1UsU0FBUyxvQkFBdUM7QUFDeFgsT0FBTyxXQUFXO0FBQ2xCLE9BQU8saUJBQWlCO0FBQ3hCLFNBQVMsV0FBVztBQUNwQixPQUFPLFVBQVU7QUFKakIsSUFBTSxtQ0FBbUM7QUFPekMsSUFBTSxZQUFZLElBQUksVUFBVSxLQUFLLElBQUksYUFBYSxLQUFLO0FBQzNELElBQU0sVUFBd0MsWUFDMUMsRUFBRSxXQUFXLEVBQUUsUUFBUSxXQUFXLGNBQWMsS0FBSyxFQUFFLElBQ3ZELENBQUM7QUFFTCxJQUFPLHNCQUFRLGFBQWE7QUFBQSxFQUMxQixTQUFTLENBQUMsTUFBTSxHQUFHLFlBQVksQ0FBQztBQUFBLEVBQ2hDLE9BQU8sRUFBRSxRQUFRLE1BQU07QUFBQSxFQUN2QixTQUFTLEVBQUUsT0FBTyxFQUFFLEtBQUssS0FBSyxRQUFRLGtDQUFxQixPQUFPLEVBQUUsRUFBRTtBQUFBLEVBQ3RFLFFBQVE7QUFBQSxJQUNOLE1BQU07QUFBQSxJQUNOLE1BQU07QUFBQSxJQUNOLFlBQVk7QUFBQSxJQUNaLGNBQWM7QUFBQSxJQUNkLE9BQU87QUFBQSxFQUNUO0FBQ0YsQ0FBQzsiLAogICJuYW1lcyI6IFtdCn0K

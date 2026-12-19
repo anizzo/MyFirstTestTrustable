@@ -1,0 +1,16 @@
+{
+  "packages": [
+    "v1",
+    "setup"
+  ],
+  "packageActions": {
+    "v1": [
+      "projects",
+      "tasks",
+      "clients"
+    ],
+    "setup": [
+      "database"
+    ]
+  }
+}
